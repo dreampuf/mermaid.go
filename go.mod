@@ -3,8 +3,8 @@ module github.com/dreampuf/mermaid.go
 go 1.27
 
 require (
-	github.com/chromedp/cdproto v0.160.11
-	github.com/chromedp/chromedp v0.24.0
+	github.com/chromedp/cdproto v0.161.1
+	github.com/chromedp/chromedp v0.24.3
 	github.com/tetratelabs/wazero v1.12.0
 )
 
