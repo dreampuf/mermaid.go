@@ -159,8 +159,8 @@ func WithSiteConfig(config []byte) Option {
 // model -- resource profiles and limits, layout viewport sizes, merman
 // themes and the like. Each top-level group is merged key by key over the one
 // built from the other options, so {"svg":{}} keeps the svg id; a group that is
-// not an object replaces it. The engine speaks options schema 3, the schema of
-// the merman 0.10 and later releases; see merman's docs/bindings/OPTIONS_JSON.md.
+// not an object replaces it. The engine speaks options schema 4, the schema of
+// the merman 0.12 and later releases; see merman's docs/bindings/OPTIONS_JSON.md.
 func WithOptions(options []byte) Option {
 	return func(c *engineConfig) { c.options = options }
 }
@@ -211,7 +211,7 @@ type catalogInfo struct {
 }
 
 // optionsSchema is the binding options schema this package writes.
-const optionsSchema = 3
+const optionsSchema = 4
 
 // New compiles the merman reactor and builds one instance from it, so a
 // missing or incompatible module is reported here, with

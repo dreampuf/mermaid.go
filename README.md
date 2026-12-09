@@ -382,7 +382,7 @@ deadline, so a timeout never spoils the engine.
 | `WithTheme(name)` | Mermaid theme. Takes precedence over a theme in the site configuration. |
 | `WithSiteConfig(json)` | A Mermaid configuration object, the in-memory counterpart of `WithMermanConfigFile`. |
 | `WithFont(bytes)` | A TrueType/OpenType font for text measurement and PNG painting, ahead of the bundled Cousine. Repeatable. Needed for CJK or emoji. |
-| `WithOptions(json)` | Raw merman binding options (schema 3, merman 0.10 and later), each group merged key by key over the one built from the other options, for what this package does not model: resource profiles and limits, viewport sizes, themes. |
+| `WithOptions(json)` | Raw merman binding options (schema 4, merman 0.12 and later), each group merged key by key over the one built from the other options, for what this package does not model: resource profiles and limits, viewport sizes, themes. |
 | `WithConcurrency(n)` | How many instances, and so renders, at once. Default: `GOMAXPROCS`. |
 | `WithMemoryLimit(bytes)` | Linear memory cap per instance. Default: `DefaultMemoryLimit`, 512 MiB. |
 | `WithCompilationCache(cache)` | Shares compiled code between engines, and across processes with a directory-backed cache. |
