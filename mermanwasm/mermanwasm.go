@@ -19,11 +19,11 @@ package mermanwasm
 import _ "embed"
 
 // Version is the merman release the module was taken from.
-const Version = "0.11.0"
+const Version = "0.12.3"
 
 // SHA256 is the module's checksum as merman's SDK manifest records it, so an
 // update can be checked against the release it claims to come from.
-const SHA256 = "beb0cee5eb0b7f5569d2adda9d26a79712ed81372133fb3f83ca96b186738228"
+const SHA256 = "4da535a1fd376f36b545c36ec64b838fa42c146d79aaf4a4c0d993459dbfc9cb"
 
 // Module is the embedded merman_wasi.wasm reactor, which New runs unless it is
 // given another.

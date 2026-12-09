@@ -7,8 +7,8 @@ The wrapper and Merman-authored code remain under the project license; each comp
 ## Artifact scope
 
 - ID: `sdk-standard`
-- Description: Embedding SDK standard legal closure.
-- Components: `cose-base-v1`, `cose-base-v2`, `cytoscape`, `cytoscape-cose-bilkent`, `cytoscape-fcose`, `d3-path`, `d3-shape`, `dagre`, `dompurify`, `fmin`, `graphlib`, `layout-base-v1`, `layout-base-v2`, `mermaid`, `non-layered-tidy-tree-layout`, `rough-rs`, `roughjs`, `roxmltree-dom`, `sanitize-url`, `unicode-linebreak`, `venn-js`, `zenuml-core`, `sdk-cousine`, `usvg`
+- Description: WASI standard SDK legal closure, including the PNG renderer and bundled font.
+- Components: `cose-base-v1`, `cose-base-v2`, `cytoscape`, `cytoscape-cose-bilkent`, `cytoscape-fcose`, `d3-hierarchy`, `d3-path`, `d3-sankey`, `d3-shape`, `dagre`, `dompurify`, `fmin`, `graphlib`, `layout-base-v1`, `layout-base-v2`, `mermaid`, `non-layered-tidy-tree-layout`, `rough-rs`, `roughjs`, `roxmltree-ego-tree`, `sanitize-url`, `unicode-linebreak`, `venn-js`, `zenuml-core`, `resvg`, `resvg-iir-blur`, `usvg`, `sdk-cousine`
 
 ## Components
 
@@ -45,7 +45,7 @@ Architecture layout and styling use source-backed Cytoscape behavior and default
 - Source path: `.`
 - Relationship: `behavior-reference`, `translated`
 - License: `MIT`
-- Local evidence: `crates/manatee`, `crates/merman-render/src/architecture.rs`
+- Local evidence: `crates/manatee`, `crates/merman-render-graph/src/architecture/renderer/fcose.rs`, `crates/merman-render-graph/src/architecture/renderer/metrics.rs`, `crates/merman-render-graph/src/architecture/renderer/mod.rs`
 - Legal file: `THIRD_PARTY_LICENSES/cytoscape/LICENSE`
 
 ### cytoscape.js-cose-bilkent
@@ -69,8 +69,20 @@ The headless Architecture layout is a modified Rust implementation of FCoSE beha
 - Source path: `.`
 - Relationship: `modified`, `translated`
 - License: `MIT`
-- Local evidence: `crates/manatee`, `crates/merman-render/src/architecture.rs`
+- Local evidence: `crates/manatee`, `crates/merman-render-graph/src/architecture/renderer/fcose.rs`
 - Legal file: `THIRD_PARTY_LICENSES/cytoscape-fcose/LICENSE`
+
+### d3-hierarchy
+
+The Treemap layout translates D3 hierarchy traversal, squarify, dice, and slice algorithms in Rust with operation work accounting.
+
+- Version: `3.1.2`
+- Source: https://github.com/d3/d3-hierarchy.git @ `7bea49efdc1093b28a8d60d2f8717d8a17803564`
+- Source path: `src`
+- Relationship: `modified`, `translated`
+- License: `ISC`
+- Local evidence: `crates/merman-render-charts/src/treemap/layout.rs`
+- Legal file: `THIRD_PARTY_LICENSES/d3-hierarchy/LICENSE`
 
 ### d3-path
 
@@ -81,8 +93,20 @@ The Pie SVG renderer translates D3 path rounding and arc serialization, includin
 - Source path: `src/path.js`
 - Relationship: `modified`, `translated`
 - License: `ISC`
-- Local evidence: `crates/merman-render/src/svg/parity/pie/render.rs`
+- Local evidence: `crates/merman-render-charts/src/pie/geometry.rs`, `crates/merman-render-core/src/svg_edge_parity/path_numbers.rs`, `crates/merman-render/src/svg/parity/util.rs`
 - Legal file: `THIRD_PARTY_LICENSES/d3-path/LICENSE`
+
+### d3-sankey
+
+The Sankey layout translates D3's link alignment, relaxation, and collision resolution in Rust.
+
+- Version: `0.12.3`
+- Source: https://github.com/d3/d3-sankey.git @ `bb7233ea0004669878d922e55fe83084ef3cb555`
+- Source path: `src/sankey.js`
+- Relationship: `modified`, `translated`
+- License: `BSD-3-Clause`
+- Local evidence: `crates/merman-render-charts/src/sankey/layout.rs`
+- Legal file: `THIRD_PARTY_LICENSES/d3-sankey/LICENSE`
 
 ### d3-shape
 
@@ -93,7 +117,7 @@ The SVG parity layer translates D3 curve algorithms, including basis, natural, s
 - Source path: `src/curve`
 - Relationship: `modified`, `translated`
 - License: `ISC`
-- Local evidence: `crates/merman-render/src/svg/parity/curve.rs`
+- Local evidence: `crates/merman-render-charts/src/pie/geometry.rs`, `crates/merman-render-core/src/svg_edge_parity/curve.rs`
 - Legal file: `THIRD_PARTY_LICENSES/d3-shape/LICENSE`
 
 ### Dagre
@@ -112,8 +136,8 @@ Dugong is a modified Rust translation of Dagre's directed graph layout pipeline.
 
 Merman selects DOMPurify's Apache-2.0 option for generated sanitizer defaults; the exact upstream Apache-2.0 license file is preserved.
 
-- Version: `3.4.17`
-- Source: https://github.com/cure53/DOMPurify.git @ `a77a3e78b59f72fa4d1c83f22e121ad9cc7d3575`
+- Version: `3.5.1`
+- Source: https://github.com/cure53/DOMPurify.git @ `64db587148c15e3c7be227f360e0c6d2f139e536`
 - Source path: `.`
 - Relationship: `generated`, `translated`
 - License: `(Apache-2.0 OR MPL-2.0)`
@@ -129,7 +153,7 @@ The Venn layout kernel translates the fmin Nelder-Mead and conjugate-gradient op
 - Source path: `.`
 - Relationship: `modified`, `translated`
 - License: `BSD-3-Clause`
-- Local evidence: `crates/merman-render/src/venn.rs`
+- Local evidence: `crates/merman-render-charts/src/venn/solver.rs`
 - Legal file: `THIRD_PARTY_LICENSES/fmin/LICENSE`
 
 ### Graphlib
@@ -172,12 +196,12 @@ Manatee also follows the newer layout-base behavior selected by the FCoSE depend
 
 Merman independently implements Mermaid-compatible behavior while translating selected algorithms, generating defaults, copying architecture icon data, and retaining upstream fixtures and snapshots.
 
-- Version: `12.3.0`
-- Source: https://github.com/mermaid-js/mermaid.git @ `2086904e76c692331e34a45d7cc3bc30860d040e`
+- Version: `12.4.1`
+- Source: https://github.com/mermaid-js/mermaid.git @ `9667c1be1b0735890aa3d2663b4bc3a9cd5be613`
 - Source path: `packages/mermaid`
 - Relationship: `behavior-reference`, `copied`, `fixtures`, `generated`, `modified`, `translated`
 - License: `MIT`
-- Local evidence: `crates/merman-core/src`, `crates/merman-model/src`, `crates/merman-markup/src`, `crates/merman-render/src`, `crates/merman-render/src/svg/parity/architecture/icons.rs`, `fixtures`
+- Local evidence: `crates/merman-core/src`, `crates/merman-core-flow/src`, `crates/merman-core-graph/src`, `crates/merman-core-preprocess/src`, `crates/merman-core-sequence/src`, `crates/merman-core-structured/src`, `crates/merman-model/src`, `crates/merman-markup/src`, `crates/merman-render/src`, `crates/merman-render-charts/src`, `crates/merman-render-core/src`, `crates/merman-render-flow/src`, `crates/merman-render-graph/src`, `crates/merman-render-sequence/src`, `crates/merman-render-structured/src`, `fixtures`
 - Legal file: `THIRD_PARTY_LICENSES/mermaid/LICENSE`
 
 ### non-layered-tidy-tree-layout
@@ -189,7 +213,7 @@ Merman's Mindmap tidy-tree layout is a modified Rust translation of the non-laye
 - Source path: `src`
 - Relationship: `modified`, `translated`
 - License: `MIT`
-- Local evidence: `crates/merman-render/src/mindmap/tidy_tree.rs`
+- Local evidence: `crates/merman-render-graph/src/mindmap/tidy_tree.rs`
 - Legal file: `THIRD_PARTY_LICENSES/non-layered-tidy-tree-layout/LICENSE`
 
 ### rough-rs roughr
@@ -216,19 +240,17 @@ The roughr fork aligns its randomization and drawing-operation semantics with Ro
 - Local evidence: `crates/roughr`
 - Legal file: `THIRD_PARTY_LICENSES/roughjs/LICENSE`
 
-### roxmltree private XML DOM
+### ego-tree code in roxmltree
 
-The renderer privately imports roxmltree 0.21.1 with its official iterative element parsing fix so accepted deep XHTML does not exhaust the call stack. Namespace, entity, source-range and DOM semantics are retained. The adapted tree derives from ego-tree under ISC; roxmltree offers MIT or Apache-2.0 and this distribution selects MIT.
+roxmltree identifies its tree structure as derived from ego-tree under ISC. This notice supplements the roxmltree crate licenses listed in the Rust dependency report.
 
-- Version: `0.21.1 with upstream iterative element fix`
-- Source: https://github.com/RazrFalcon/roxmltree @ `3f5c78dea57662b43a2f41961397b1f5ffe27166`
-- Source path: `src`
-- Relationship: `copied`, `modified`
-- License: `MIT AND ISC`
-- Local evidence: `crates/merman-render/src/xml_dom`
-- Legal file: `THIRD_PARTY_LICENSES/roxmltree-dom/LICENSE-MIT`
-- Legal file: `THIRD_PARTY_LICENSES/roxmltree-dom/LICENSE-ISC`
-- Legal file: `THIRD_PARTY_LICENSES/roxmltree-dom/LICENSE-APACHE`
+- Version: `roxmltree 0.21.2`
+- Source: https://github.com/RazrFalcon/roxmltree @ `b04f75f6a0d17c6248de3eb1b1013bf1bbac44ae`
+- Source path: `src/lib.rs`
+- Relationship: `linked`
+- License: `ISC`
+- Local evidence: `Cargo.lock`, `crates/merman-render/Cargo.toml`, `crates/merman-render-core/Cargo.toml`, `crates/merman-render-graph/Cargo.toml`, `vendor/usvg/Cargo.toml`
+- Legal file: `THIRD_PARTY_LICENSES/roxmltree-ego-tree/LICENSE-ISC`
 
 ### sanitize-url
 
@@ -263,7 +285,7 @@ The Venn family uses a modified Rust translation of the venn.js geometry and lay
 - Source path: `src`
 - Relationship: `modified`, `translated`
 - License: `MIT`
-- Local evidence: `crates/merman-core/src/diagrams/venn.rs`, `crates/merman-render/src/venn.rs`
+- Local evidence: `crates/merman-render-charts/src/venn/solver.rs`, `crates/merman-render-charts/src/venn/theme/css_binding.rs`
 - Legal file: `THIRD_PARTY_LICENSES/venn-js/LICENSE`
 
 ### ZenUML Core
@@ -275,8 +297,46 @@ Merman's ZenUML grammar, model, renderer, emoji/icon data, and behavior probes f
 - Source path: `.`
 - Relationship: `behavior-reference`, `copied`, `modified`, `translated`
 - License: `MIT`
-- Local evidence: `crates/merman-core/src/diagrams/zenuml`, `crates/merman-render/assets/zenuml`, `crates/merman-render/src/zenuml.rs`
+- Local evidence: `crates/merman-core-sequence/src/zenuml`, `crates/merman-render-sequence/assets/zenuml`, `crates/merman-render-sequence/src/zenuml`
 - Legal file: `THIRD_PARTY_LICENSES/zenuml-core/LICENSE`
+
+### resvg
+
+The Merman SVG rasterizer links the Merman usvg fork to share SVG tree and font identities.
+
+- Version: `0.50.0 with Merman usvg integration`
+- Source: https://github.com/linebender/resvg @ `5bdbae64eefadc4bf0caa56dcf91702037929086`
+- Source path: `crates/resvg`
+- Relationship: `copied`, `modified`, `linked`
+- License: `Apache-2.0 OR MIT`
+- Local evidence: `vendor/resvg`
+- Legal file: `THIRD_PARTY_LICENSES/usvg/LICENSE-APACHE`
+- Legal file: `THIRD_PARTY_LICENSES/usvg/LICENSE-MIT`
+
+### Pascal Getreuer's Gaussian convolution in resvg
+
+The resvg IIR Gaussian blur credits Pascal Getreuer's Simplified BSD implementation. The copyright notice from `gaussian_conv_am.c` and the license from `BSD_simplified.txt` come from the [original Gaussian convolution source archive](https://www.ipol.im/pub/art/2013/87/gaussian_20131215.tgz).
+
+- Version: `gaussian_20131215, as adapted in resvg 0.50.0`
+- Source: https://github.com/linebender/resvg @ `5bdbae64eefadc4bf0caa56dcf91702037929086`
+- Source path: `crates/resvg/src/filter/iir_blur.rs`
+- Relationship: `copied`, `modified`, `linked`
+- License: `BSD-2-Clause`
+- Local evidence: `vendor/resvg/src/filter/iir_blur.rs`
+- Legal file: `THIRD_PARTY_LICENSES/resvg-iir-blur/LICENSE`
+
+### usvg
+
+The Merman SVG parser retains the selected native font instance in shaping, outlines, and export evidence.
+
+- Version: `0.50.0 with contextual fallback and font instances`
+- Source: https://github.com/linebender/resvg @ `5bdbae64eefadc4bf0caa56dcf91702037929086`
+- Source path: `crates/usvg`
+- Relationship: `copied`, `modified`, `linked`
+- License: `Apache-2.0 OR MIT`
+- Local evidence: `vendor/usvg`
+- Legal file: `THIRD_PARTY_LICENSES/usvg/LICENSE-APACHE`
+- Legal file: `THIRD_PARTY_LICENSES/usvg/LICENSE-MIT`
 
 ### Cousine SDK fallback fonts
 
@@ -289,16 +349,3 @@ The optional bundled-fonts capability embeds unmodified Cousine Regular, Bold an
 - License: `OFL-1.1`
 - Local evidence: `crates/merman-export/assets/fonts`
 - Legal file: `THIRD_PARTY_LICENSES/sdk-cousine/OFL.txt`
-
-### usvg
-
-Source-tree builds of the native font and image export pipeline link usvg 0.47.0 with a local font fallback backport. This source component carries the two upstream license texts.
-
-- Version: `0.47.0 with font fallback backport`
-- Source: https://github.com/linebender/resvg @ `3a0fdba53ccf2d346b54cc53ba7adf0ee60d0707`
-- Source path: `crates/usvg`
-- Relationship: `copied`, `modified`, `linked`
-- License: `Apache-2.0 OR MIT`
-- Local evidence: `vendor/usvg`
-- Legal file: `THIRD_PARTY_LICENSES/usvg/LICENSE-APACHE`
-- Legal file: `THIRD_PARTY_LICENSES/usvg/LICENSE-MIT`
