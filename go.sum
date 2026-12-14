@@ -1,5 +1,5 @@
-github.com/chromedp/cdproto v0.161.5 h1:Dh1U7/bIKJcbPRph4dyQQhBAJg0C1dATmyBkTmt5VyU=
-github.com/chromedp/cdproto v0.161.5/go.mod h1:h68JaIuFr9o3yiayxEYhBdvaxgYO3shDrPSYhNlyfu0=
+github.com/chromedp/cdproto v0.161.6 h1:Bz7H3LodwxLo2suTq2bjFAd2ELnrljVe5BGZUawpYIQ=
+github.com/chromedp/cdproto v0.161.6/go.mod h1:h68JaIuFr9o3yiayxEYhBdvaxgYO3shDrPSYhNlyfu0=
 github.com/chromedp/chromedp v0.24.8 h1:4G5nbRfAwyd77xBn9W0xstMOBUlWjzeE6q6APQDmKjg=
 github.com/chromedp/chromedp v0.24.8/go.mod h1:hbK42YeL5ZGITwaX49ro9A1DEWaE3wIPkcHvkKv9Kfo=
 github.com/go-json-experiment/json v1.27.2 h1:rZIyqYh+Qq+nEa+Y5iwohr8h7G/MfLJqu2CD4/ZONqM=
