@@ -6,14 +6,17 @@ It works by leveraging [chromedp](https://github.com/chromedp/chromedp) to run a
 
 For deployments where a browser is unwelcome, two more backends render through [merman][], a native
 Rust implementation of Mermaid: one runs its CLI, the other runs its WebAssembly module in process —
-see [Rendering without a browser](#rendering-without-a-browser).
+see [Rendering without a browser](#rendering-without-a-browser). A third, the `domless` package, runs
+mermaid.js itself without a browser, using the DOM-free rendering that arrived in mermaid 13 — see
+[mermaid.js without a DOM](#mermaidjs-without-a-dom).
 
 ## Prerequisites
 
 The default backend uses `chromedp`, so you must have **Google Chrome** or **Chromium** installed on
 your system. The merman backends need neither: the CLI backend requires only the `merman-cli` binary
 on `PATH`, and the WebAssembly backend in the `mermanwasm` package embeds merman's module — no
-binary, no cgo.
+binary, no cgo. The `domless` package needs nothing installed either: it runs the embedded
+mermaid.js in a pure Go JavaScript engine.
 
 ## Installation
 
@@ -21,12 +24,19 @@ binary, no cgo.
 go get -u github.com/dreampuf/mermaid.go
 ```
 
-The root package holds the chrome backend, with `mermaid.min.js` embedded gzipped (1.6 MB rather
-than 5.2 MB, decompressed once when the first engine starts), and the merman CLI backend. The WebAssembly backend lives in its own package, so only programs that import it link
+The root package holds the chrome backend, with `mermaid.min.js` embedded gzipped (0.9 MB rather
+than 2.7 MB, decompressed once when the first engine starts), and the merman CLI backend. The WebAssembly backend lives in its own package, so only programs that import it link
 wazero and the 15 MB module:
 
 ```go
 import "github.com/dreampuf/mermaid.go/mermanwasm"
+```
+
+So does the DOM-free mermaid.js backend, so only programs that import it link
+[goja](https://github.com/dop251/goja):
+
+```go
+import "github.com/dreampuf/mermaid.go/domless"
 ```
 
 ## Architecture
@@ -268,6 +278,8 @@ case "merman":
     re, err = mermaid_go.NewMermanEngine(ctx)
 case "wasm":
     re, err = mermanwasm.New(ctx)
+case "domless":
+    re, err = domless.New(ctx)
 default:
     re, err = mermaid_go.NewRenderEngine(ctx, nil)
 }
@@ -398,6 +410,53 @@ text deterministically — its SVG can differ slightly from the CLI's in widths 
 measurement cannot honour CSS applied after layout, and the module has no deterministic fallback, so
 a `themeCSS` in the site configuration is refused at construction with `ErrUnsupportedOption`;
 style through `themeVariables` instead.
+
+## mermaid.js without a DOM
+
+From mermaid 13, mermaid.js can render a diagram without a document. In its `deterministic` mode it
+measures text against font metric tables built into the bundle instead of a browser canvas, and
+`mermaid.render` hands back the SVG as a string. `domless.New` uses that: it runs the
+`mermaid.min.js` embedded in this module in [goja](https://github.com/dop251/goja), a JavaScript
+engine written in pure Go. That means no Chrome, no merman, no cgo, and unlike the merman backends
+the SVG is mermaid's own.
+
+```go
+re, err := domless.New(context.Background())
+if err != nil {
+    panic(err)
+}
+defer re.Cancel()
+
+svg, err := re.Render("graph TD; A-->B;")
+```
+
+Compiling the bundle takes about half a second, once per process. After that a runtime costs a few
+milliseconds to build, and a typical diagram renders in tens of milliseconds. The engine keeps a pool
+of runtimes and runs up to `GOMAXPROCS` renders at once.
+
+What to bear in mind:
+
+- **SVG only.** There is no browser to rasterise with, so the PNG methods return
+  `ErrUnsupportedFormat`.
+- **Text is measured from mermaid's tables, not installed fonts.** The output is identical on every
+  machine, and byte-identical to `NewRenderEngine` started with the statement
+  `mermaid.initialize({deterministic: true})`. Against the browser backend's default canvas
+  measurement, coordinates can differ by fractions of a pixel.
+- Diagrams that rely on something only a browser provides fail with `ErrRenderException` rather than
+  hanging.
+
+| Option | Effect |
+| --- | --- |
+| `WithSource(js)` | A mermaid.js bundle (13 or later) to run instead of the embedded one. |
+| `WithConfig(json)` | A mermaid configuration object, passed to `mermaid.initialize`. `startOnLoad: false` and `deterministic: true` are always set over it. |
+| `WithTheme(name)` | Mermaid theme; takes precedence over one in `WithConfig`. |
+| `WithStatements(js...)` | JavaScript run in every runtime after initialisation, like `NewRenderEngine`'s `statements`. There is no DOM, timers or network. |
+| `WithConcurrency(n)` | How many renders run at once, and so how many runtimes are kept. Default: `GOMAXPROCS`. |
+| `WithStartupTimeout(d)` | Bounds compiling the bundle and building a runtime when `ctx` has no deadline. Default: `DefaultStartupTimeout`. |
+
+A render that runs past its deadline, or whose context is cancelled, is interrupted and its runtime
+discarded. A diagram mermaid rejects fails with `ErrRenderException`, and `errors.As` finds a
+`*domless.RenderError` carrying mermaid's message and stack.
 
 ## How to build locally
 

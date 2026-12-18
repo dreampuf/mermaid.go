@@ -1,6 +1,6 @@
 // Package mermaid_go renders [mermaid.js] diagrams to SVG and PNG from Go.
 //
-// Three backends render the same diagrams and satisfy the same [Renderer]
+// Four backends render the same diagrams and satisfy the same [Renderer]
 // interface. NewRenderEngine drives mermaid.js itself in a headless Chrome, and
 // is the reference: whatever mermaid.js can draw, it draws. [NewMermanEngine]
 // instead runs the [merman] CLI, a native reimplementation, which removes the
@@ -8,7 +8,9 @@
 // mermaid rather than mermaid itself. The [mermanwasm] package runs merman's
 // WebAssembly build in process, needing neither a browser nor a binary; it is a
 // separate package so that only programs which use it link its runtime and
-// module.
+// module. The [domless] package runs mermaid.js itself without a browser, in a
+// pure Go JavaScript engine, using the DOM-free rendering mermaid 13
+// introduced; it renders SVG only.
 //
 // The chrome backend drives Chrome through [chromedp]. NewRenderEngine launches the
 // browser once and loads the embedded mermaid.js bundle into a page; each render
@@ -31,6 +33,7 @@
 // [chromedp]: https://github.com/chromedp/chromedp
 // [merman]: https://github.com/Latias94/merman
 // [mermanwasm]: https://pkg.go.dev/github.com/dreampuf/mermaid.go/mermanwasm
+// [domless]: https://pkg.go.dev/github.com/dreampuf/mermaid.go/domless
 package mermaid_go
 
 import (
@@ -151,6 +154,10 @@ var (
 	// honour, rather than ignoring it. WithBundle is the only such option: it
 	// embeds the source in the SVG's <desc>, which a PNG has nowhere to put.
 	ErrUnsupportedOption = render.ErrUnsupportedOption
+	// ErrUnsupportedFormat reports that the backend cannot produce the output
+	// the called method asks for at all. The domless backend renders SVG only,
+	// having no browser to rasterise it with, so its PNG methods return it.
+	ErrUnsupportedFormat = render.ErrUnsupportedFormat
 	// ErrEngineClosed reports that the engine's own context is done, because
 	// Cancel was called, the context given to NewRenderEngine was cancelled, or
 	// the browser process died. In the last case the error also wraps the

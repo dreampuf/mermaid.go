@@ -11,7 +11,10 @@ import (
 // shells out to the merman CLI, which parses and lays diagrams out natively and
 // therefore needs no browser at all; the Engine of package
 // github.com/dreampuf/mermaid.go/mermanwasm runs merman's WebAssembly build in
-// process, needing neither a browser nor a binary.
+// process, needing neither a browser nor a binary; and the Engine of package
+// github.com/dreampuf/mermaid.go/domless runs mermaid.js itself in a pure Go
+// JavaScript engine, using the DOM-free rendering of mermaid 13, and renders
+// SVG only.
 //
 // Backend-specific facilities stay off the interface: chrome's crash and console
 // reporting ([RenderEngine.CrashError], [RenderEngine.SetTargetCrashedHandler],

@@ -16,6 +16,7 @@ var (
 	ErrFailedEncoding    = errors.New("failed to encode")
 	ErrRenderException   = errors.New("render rejected the diagram source")
 	ErrUnsupportedOption = errors.New("unsupported render option")
+	ErrUnsupportedFormat = errors.New("unsupported output format")
 	ErrEngineClosed      = errors.New("render engine is closed")
 	ErrMermanUnavailable = errors.New("merman unavailable")
 	ErrMermanCapability  = errors.New("merman lacks a required capability")
