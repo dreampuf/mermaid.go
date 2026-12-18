@@ -418,11 +418,11 @@ func (r *RenderEngine) SetTargetCrashedHandler(fn func(error)) {
 }
 
 // SetConsoleHandler installs fn to be called with every message the page writes
-// to the console: mermaid's own log, uncaught exceptions and unhandled promise
-// rejections, and chrome's log entries. It helps explain a render that failed or
-// came out wrong. mermaid logs only fatal errors by default; raise its logLevel
-// with a statement passed to NewRenderEngine, such as
-// `mermaid.initialize({logLevel: 'warn'})`, to see more.
+// to the console: mermaid's warnings, uncaught exceptions and unhandled promise
+// rejections, messages from the statements passed to NewRenderEngine, and
+// chrome's log entries. It helps explain a render that came out wrong. mermaid
+// 13 no longer has a debug log, so raising its logLevel adds nothing; a failed
+// render reports its reason in the returned error.
 //
 // Messages written before fn is installed, including those from NewRenderEngine
 // itself, are dropped. fn runs on the engine's event goroutine, one message at a

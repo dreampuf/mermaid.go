@@ -991,8 +991,7 @@ func TestReportCrash_ContainsPanic(t *testing.T) {
 }
 
 func TestRenderEngine_ConsoleHandler(t *testing.T) {
-	re, err := NewRenderEngine(context.Background(),
-		[]string{`mermaid.initialize({startOnLoad: false, logLevel: 'debug'})`})
+	re, err := NewRenderEngine(context.Background(), nil)
 	if err != nil {
 		t.Fatalf("NewRenderEngine() error = %v", err)
 	}
@@ -1036,14 +1035,6 @@ func TestRenderEngine_ConsoleHandler(t *testing.T) {
 	logInPage(`console.warn("mermaid-go console test")`)
 	waitFor("from console.warn", func(m chromedp.ConsoleMessage) bool {
 		return m.Type == chromedp.ConsoleWarning && m.Text == "mermaid-go console test"
-	})
-
-	// mermaid's own log reaches the handler once its logLevel allows it.
-	if _, err := re.Render("graph TD; A-->B;"); err != nil {
-		t.Fatalf("Render() error = %v", err)
-	}
-	waitFor("from mermaid's log", func(m chromedp.ConsoleMessage) bool {
-		return m.Type == chromedp.ConsoleDebug || m.Type == chromedp.ConsoleInfo
 	})
 
 	re.SetConsoleHandler(nil)

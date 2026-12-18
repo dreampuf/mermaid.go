@@ -130,11 +130,10 @@ Because chrome reports the crash and its reason as separate events, `fn` may be 
 once per crash, each time with more detail.
 
 ### `SetConsoleHandler(fn func(chromedp.ConsoleMessage))`
-Registers a callback for every message the page writes to its console: mermaid's own log, uncaught
-exceptions and unhandled promise rejections, and chrome's log entries. Use it to learn why a render
-failed or came out wrong. mermaid logs only fatal errors by default, so raise its `logLevel` with a
-statement passed to `NewRenderEngine`, such as `mermaid.initialize({logLevel: 'warn'})`, to see
-more. Messages written before `fn` is installed, including those from `NewRenderEngine`, are
+Registers a callback for every message the page writes to its console: mermaid's warnings, uncaught
+exceptions and unhandled promise rejections, messages from your own `statements`, and chrome's log
+entries. Use it to learn why a render failed or came out wrong. mermaid 13 no longer has a debug
+log, so `logLevel` adds nothing; a failed render reports its reason in the returned error. Messages written before `fn` is installed, including those from `NewRenderEngine`, are
 dropped. Like the crash handler, `fn` runs on the engine's event goroutine, one message at a time
 and in order: it must return promptly and must not call back into the engine, and a panic in it is
 recovered and discarded. A render abandoned on a timeout keeps running in the page, so a message
