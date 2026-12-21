@@ -12,6 +12,8 @@ on:
 
 env:
   GO_VERSION: "~1.27"
+  # Moved by scripts/update-assets.sh along with the embedded WebAssembly module.
+  MERMAN_VERSION: v0.12.3
 
 jobs:
   ci-go-lint:
@@ -56,23 +58,9 @@ jobs:
     # fallback releases before 0.8 take, having no `capabilities` command, is
     # covered by the scripted binary in the tests.
     - name: Install merman-cli
-      env:
-        MERMAN_VERSION: v0.12.3
-        MERMAN_TARGET: x86_64-unknown-linux-gnu
-      run: |
-        set -euo pipefail
-        workdir="$(mktemp -d)"
-        cd "$workdir"
-        tarball="merman-cli-${MERMAN_TARGET}.tar.xz"
-        base="https://github.com/Latias94/merman/releases/download/${MERMAN_VERSION}"
-        curl -fsSLO "${base}/${tarball}"
-        curl -fsSLO "${base}/${tarball}.sha256"
-        sha256sum -c "${tarball}.sha256"
-        tar -xJf "${tarball}"
-        mkdir -p "$HOME/.local/bin"
-        install -m755 "merman-cli-${MERMAN_TARGET}/merman-cli" "$HOME/.local/bin/merman-cli"
-        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-        rm -rf "$workdir"
+      uses: ./.github/actions/install-merman-cli
+      with:
+        version: ${{ env.MERMAN_VERSION }}
 
     # The WebAssembly tests run the module mermanwasm embeds. Their caller-font
     # case needs a font file to pass in, and any font the runner has will do.
@@ -86,7 +74,7 @@ jobs:
 
   ci-build-example:
     name: ci-build-example
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
     - name: Check out code into the Go module directory
       uses: actions/checkout@v7
@@ -100,5 +88,19 @@ jobs:
     - name: Build example
       run:  go build -o mermaid-example ./example/main.go
 
-    - name: Run example
-      run: ./mermaid-example
+    - name: Allow Chrome's sandbox (AppArmor restricts unprivileged userns on newer images)
+      run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+    - name: Install merman-cli
+      uses: ./.github/actions/install-merman-cli
+      with:
+        version: ${{ env.MERMAN_VERSION }}
+
+    - name: Run example with mermaid
+      run: ./mermaid-example -backend mermaid
+
+    - name: Run example with domless
+      run: ./mermaid-example -backend domless
+
+    - name: Run example with merman
+      run: ./mermaid-example -backend merman

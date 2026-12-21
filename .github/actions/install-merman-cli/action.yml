@@ -1,0 +1,30 @@
+name: Install merman-cli
+description: Installs a checksum-verified merman-cli release and puts it on PATH
+
+inputs:
+  version:
+    description: The merman release tag, such as v0.12.3
+    required: true
+
+runs:
+  using: composite
+  steps:
+  - name: Download and install merman-cli
+    shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+      MERMAN_TARGET: x86_64-unknown-linux-gnu
+    run: |
+      set -euo pipefail
+      workdir="$(mktemp -d)"
+      cd "$workdir"
+      tarball="merman-cli-${MERMAN_TARGET}.tar.xz"
+      base="https://github.com/Latias94/merman/releases/download/${VERSION}"
+      curl -fsSLO "${base}/${tarball}"
+      curl -fsSLO "${base}/${tarball}.sha256"
+      sha256sum -c "${tarball}.sha256"
+      tar -xJf "${tarball}"
+      mkdir -p "$HOME/.local/bin"
+      install -m755 "merman-cli-${MERMAN_TARGET}/merman-cli" "$HOME/.local/bin/merman-cli"
+      echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      rm -rf "$workdir"
