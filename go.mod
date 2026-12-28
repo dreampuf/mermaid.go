@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/chromedp/cdproto v0.162.7
-	github.com/chromedp/chromedp v0.24.8
+	github.com/chromedp/chromedp v0.24.9
 	github.com/dop251/goja v0.0.0-20261217183848-33019b5bd0fd
 	github.com/tetratelabs/wazero v1.12.0
 )
